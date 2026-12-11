@@ -126,18 +126,20 @@ def crear_manejador(modelo: ModeloPropinas) -> type[BaseHTTPRequestHandler]:
 
 
 def main() -> None:
-    """Entrena el modelo una vez y sirve TipLab en localhost."""
+    """Entrena el modelo y muestra la interfaz en Streamlit."""
     datos = cargar_y_explorar_datos()
     modelo = entrenar_modelo(datos)
-    servidor = ThreadingHTTPServer(("127.0.0.1", 8000), crear_manejador(modelo))
-    print("TipLab disponible en http://127.0.0.1:8000")
-    try:
-        servidor.serve_forever()
-    except KeyboardInterrupt:
-        print("\nServidor detenido.")
-    finally:
-        servidor.server_close()
-
+    
+    import streamlit as st
+    st.title("🍽️ Predictor de Propinas — Restaurante")
+    st.write("Modelo de Regresión Lineal • Dataset Tips")
+    
+    total_cuenta = st.number_input("Total de la cuenta ($)", min_value=0.0, step=0.5, value=20.0)
+    comensales = st.slider("Número de comensales", 1, 6, 2)
+    
+    if st.button("Calcular Propina"):
+        prediccion = modelo.predict([[total_cuenta, comensales]])[0]
+        st.success(f"💵 Propina estimada: ${prediccion:.2f}")
 
 if __name__ == "__main__":
     main()
